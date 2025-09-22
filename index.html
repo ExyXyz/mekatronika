@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Parts of Speech Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a single-page, vertical-scrolling guide with a sticky top navigation bar for quick access to different sections. It begins with a clear introduction, followed by distinct, card-based sections for each of the eight parts of speech. The core of the experience is an interactive "Sentence Explorer" where users can input text, see it analyzed and color-coded in real-time, and view a dynamic chart of the results. It concludes with an interactive Q&A section to reinforce learning. This structure was chosen to transform passive presentation content into an active, exploratory learning experience, allowing users to learn sequentially or jump to topics of interest, and apply their knowledge immediately. -->
+    <!-- Visualization & Content Choices: Report Info -> 8 parts of speech definitions and examples. Goal -> Inform and define. Viz/Presentation -> Card-based layout with clear typography. Interaction -> Hover effects. Justification -> Organizes content into clean, digestible blocks. | Report Info -> Example sentences. Goal -> Engage and allow application of knowledge. Viz/Presentation -> An interactive text analyzer with a dynamic Chart.js bar chart. Interaction -> User inputs a sentence, JS logic identifies parts of speech, color-codes the output, and updates the chart with frequency data. Justification -> This provides a hands-on learning tool, which is far more effective than static examples. Library -> Chart.js for Canvas-based chart. | Report Info -> Q&A list. Goal -> Test knowledge. Viz/Presentation -> Grid of clickable cards. Interaction -> Clicking a question reveals the answer. Justification -> Promotes active recall and self-assessment. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        .highlight-noun { color: #2563eb; font-weight: 600; }
+        .highlight-verb { color: #16a34a; font-weight: 600; }
+        .highlight-adjective { color: #dc2626; font-weight: 600; }
+        .highlight-adverb { color: #d97706; font-weight: 600; }
+        .highlight-pronoun { color: #9333ea; font-weight: 600; }
+        .highlight-preposition { color: #db2777; font-weight: 600; }
+        .highlight-conjunction { color: #65a30d; font-weight: 600; }
+        .highlight-interjection { color: #57534e; font-weight: 600; }
+        .highlight-article { color: #0891b2; font-weight: 600; }
+        .highlight-unknown { color: #4b5563; font-weight: 600; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-orange-50 text-gray-800">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-900">Parts of Speech</h1>
+                <div class="hidden md:flex space-x-4">
+                    <a href="#guide" class="text-gray-600 hover:text-blue-600">The Guide</a>
+                    <a href="#explorer" class="text-gray-600 hover:text-blue-600">Explorer</a>
+                    <a href="#quiz" class="text-gray-600 hover:text-blue-600">Quiz</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 md:py-12">
+
+        <section id="intro" class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">An Interactive Guide to Grammar's Building Blocks</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">
+                Think of parts of speech as job titles for words. Every word in a sentence has a specific role, and understanding these roles is key to mastering language. This guide will walk you through the core components, one by one.
+            </p>
+        </section>
+
+        <section id="guide" class="mb-12">
+             <h3 class="text-3xl font-bold text-center mb-8 text-gray-900">The 8 Parts of Speech</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Noun -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-blue-700">Noun</h4>
+                    <p class="text-gray-600 mb-3">A word that names a person, place, thing, or idea.</p>
+                    <div class="bg-blue-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-blue-800">teacher, city, book, freedom</span></p>
+                    </div>
+                </div>
+                <!-- Verb -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-green-700">Verb</h4>
+                    <p class="text-gray-600 mb-3">A word that shows an action or a state of being.</p>
+                    <div class="bg-green-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-green-800">run, study, is, feels</span></p>
+                    </div>
+                </div>
+                <!-- Adjective -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-red-700">Adjective</h4>
+                    <p class="text-gray-600 mb-3">Describes or modifies a noun. Answers: Which one? What kind? How many?</p>
+                    <div class="bg-red-50 p-3 rounded-md text-sm">
+                        <p>Example: The <span class="font-semibold text-red-800">quick</span> brown fox...</p>
+                    </div>
+                </div>
+                <!-- Adverb -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-yellow-700">Adverb</h4>
+                    <p class="text-gray-600 mb-3">Describes a verb, adjective, or another adverb. Often ends in "-ly."</p>
+                    <div class="bg-yellow-50 p-3 rounded-md text-sm">
+                        <p>Example: ...jumps <span class="font-semibold text-yellow-800">quickly</span>.</p>
+                    </div>
+                </div>
+                <!-- Pronoun -->
+                 <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-purple-700">Pronoun</h4>
+                    <p class="text-gray-600 mb-3">Used in place of a noun to avoid repetition.</p>
+                    <div class="bg-purple-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-purple-800">he, she, it, they, we</span></p>
+                    </div>
+                </div>
+                <!-- Preposition -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-pink-700">Preposition</h4>
+                    <p class="text-gray-600 mb-3">Shows the relationship between a noun and another word.</p>
+                    <div class="bg-pink-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-pink-800">in, on, under, after</span></p>
+                    </div>
+                </div>
+                <!-- Conjunction -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-lime-700">Conjunction</h4>
+                    <p class="text-gray-600 mb-3">Joins words, phrases, or clauses together.</p>
+                    <div class="bg-lime-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-lime-800">and, but, or, so</span></p>
+                    </div>
+                </div>
+                <!-- Interjection -->
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300">
+                    <h4 class="text-2xl font-bold mb-2 text-stone-700">Interjection</h4>
+                    <p class="text-gray-600 mb-3">A short word or phrase that expresses strong emotion.</p>
+                    <div class="bg-stone-50 p-3 rounded-md text-sm">
+                        <p>Examples: <span class="font-semibold text-stone-800">Wow!, Oh no!, Hey!</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="explorer" class="mb-12 py-12 bg-white rounded-lg shadow-lg">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold text-gray-900">Sentence Explorer</h3>
+                <p class="max-w-2xl mx-auto text-gray-600">Type a sentence below to see it analyzed in real-time. This tool uses a simple dictionary to identify parts of speech—it's a great way to practice!</p>
+            </div>
+            <div class="max-w-3xl mx-auto px-4">
+                <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                    <input type="text" id="sentenceInput" class="flex-grow w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="E.g., The quick brown fox jumps over the lazy dog.">
+                    <button id="analyzeBtn" class="bg-blue-600 text-white font-semibold px-6 py-2 rounded-md hover:bg-blue-700 transition-colors">Analyze</button>
+                </div>
+                <div id="sentenceOutput" class="p-4 bg-gray-50 rounded-md min-h-[60px] text-lg leading-loose border">
+                    Your analyzed sentence will appear here.
+                </div>
+            </div>
+            <div class="mt-8">
+                 <div class="chart-container">
+                    <canvas id="posChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="quiz">
+            <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold text-gray-900">Test Your Knowledge</h3>
+                <p class="text-gray-600">Click on a question to reveal the answer.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Q1 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">1. What's the main difference between a noun and a verb?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: A noun names something (a person, place, or thing), while a verb shows an action or a state of being.</p>
+                </div>
+                <!-- Q2 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">2. Can a single word be more than one part of speech?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: Yes, depending on its use. For example, "book" is a noun in "read a book" but a verb in "book a flight."</p>
+                </div>
+                <!-- Q3 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">3. What's an easy way to spot an adverb?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: Many (but not all) end in "-ly" and answer the question "how?"</p>
+                </div>
+                <!-- Q4 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">4. What is the job of a conjunction?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: To connect words, phrases, or clauses, like glue words (*and*, *but*, *so*).</p>
+                </div>
+                <!-- Q5 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">5. Why do we use pronouns?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: To avoid repeating nouns and make sentences flow better.</p>
+                </div>
+                <!-- Q6 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">6. What part of speech is "beautiful" in "the beautiful flower"?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: It's an adjective because it describes the noun "flower."</p>
+                </div>
+                 <!-- Q7 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">7. Is "Ouch!" a sentence?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: It's an interjection. It expresses a strong emotion and can stand on its own.</p>
+                </div>
+                 <!-- Q8 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">8. What do prepositions usually tell us?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: They often show relationships related to time, location, or direction, like *in*, *at*, or *on*.</p>
+                </div>
+                 <!-- Q9 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">9. Are there only eight parts of speech?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: These are the eight traditional categories. Some models include others, but these are the most common.</p>
+                </div>
+                 <!-- Q10 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">10. How can I get better at identifying parts of speech?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: Practice! The more you read and analyze how words work in sentences, the easier it gets.</p>
+                </div>
+                 <!-- Q11 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">11. What about words like 'a', 'an', and 'the'?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: Those are called articles, and they are a special type of adjective. They help specify a noun.</p>
+                </div>
+                 <!-- Q12 -->
+                <div class="quiz-card bg-white p-6 rounded-lg shadow-md cursor-pointer">
+                    <p class="font-semibold text-gray-900 question">12. What is the key difference between an adjective and an adverb?</p>
+                    <p class="text-gray-600 answer hidden mt-2">A: Adjectives modify nouns or pronouns (e.g., a **slow** car). Adverbs modify verbs, adjectives, or other adverbs (e.g., drive **slowly**).</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p>Source material and information based on the <a href="https://owl.purdue.edu/owl/general_writing/mechanics/parts_of_speech_overview.html" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Purdue OWL</a>.</p>
+            <p class="text-sm text-gray-400 mt-2">Interactive experience designed and built for learning.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizCards = document.querySelectorAll('.quiz-card');
+            quizCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const answer = card.querySelector('.answer');
+                    answer.classList.toggle('hidden');
+                });
+            });
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const sentenceInput = document.getElementById('sentenceInput');
+            const sentenceOutput = document.getElementById('sentenceOutput');
+            let posChart;
+
+            const simplePOSDictionary = {
+                nouns: new Set(['fox', 'dog', 'cat', 'man', 'woman', 'teacher', 'city', 'book', 'freedom', 'house', 'car', 'tree']),
+                verbs: new Set(['jumps', 'runs', 'is', 'are', 'was', 'were', 'feels', 'study', 'go', 'eat', 'see', 'drove']),
+                adjectives: new Set(['quick', 'brown', 'lazy', 'happy', 'sad', 'beautiful', 'big', 'small', 'red']),
+                adverbs: new Set(['quickly', 'slowly', 'happily', 'sadly', 'very', 'really', 'over']),
+                pronouns: new Set(['he', 'she', 'it', 'they', 'we', 'i', 'you', 'me', 'him', 'her', 'us', 'them']),
+                prepositions: new Set(['on', 'in', 'at', 'over', 'under', 'with', 'for', 'from', 'to', 'of']),
+                conjunctions: new Set(['and', 'but', 'or', 'so', 'yet', 'for', 'nor']),
+                interjections: new Set(['wow', 'oh', 'hey', 'ouch']),
+                articles: new Set(['a', 'an', 'the'])
+            };
+            
+            function getPOS(word) {
+                const lowerWord = word.toLowerCase();
+                if (simplePOSDictionary.nouns.has(lowerWord)) return 'noun';
+                if (simplePOSDictionary.verbs.has(lowerWord)) return 'verb';
+                if (simplePOSDictionary.adjectives.has(lowerWord)) return 'adjective';
+                if (simplePOSDictionary.pronouns.has(lowerWord)) return 'pronoun';
+                if (simplePOSDictionary.prepositions.has(lowerWord)) return 'preposition';
+                if (simplePOSDictionary.conjunctions.has(lowerWord)) return 'conjunction';
+                if (simplePOSDictionary.interjections.has(lowerWord.replace(/[!,.]/g, ''))) return 'interjection';
+                if (simplePOSDictionary.articles.has(lowerWord)) return 'article';
+                if (lowerWord.endsWith('ly')) return 'adverb';
+                return 'unknown';
+            }
+
+            function analyzeSentence() {
+                const sentence = sentenceInput.value;
+                if (!sentence.trim()) {
+                    sentenceOutput.innerHTML = 'Please enter a sentence to analyze.';
+                    updateChart({});
+                    return;
+                }
+                const words = sentence.trim().split(/\s+/);
+                const posCounts = {};
+                let outputHTML = '';
+
+                words.forEach(word => {
+                    const cleanWord = word.replace(/[,.?!]$/, '');
+                    const punctuation = word.substring(cleanWord.length);
+                    const pos = getPOS(cleanWord);
+                    
+                    outputHTML += `<span class="highlight-${pos}" title="${pos.charAt(0).toUpperCase() + pos.slice(1)}">${word}</span> `;
+
+                    if (pos !== 'unknown') {
+                        posCounts[pos] = (posCounts[pos] || 0) + 1;
+                    }
+                });
+
+                sentenceOutput.innerHTML = outputHTML.trim();
+                updateChart(posCounts);
+            }
+
+             function initializeChart() {
+                const ctx = document.getElementById('posChart').getContext('2d');
+                posChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Parts of Speech Count',
+                            data: [],
+                            backgroundColor: [
+                                'rgba(37, 99, 235, 0.6)',
+                                'rgba(22, 163, 74, 0.6)',
+                                'rgba(220, 38, 38, 0.6)',
+                                'rgba(217, 119, 6, 0.6)',
+                                'rgba(147, 51, 234, 0.6)',
+                                'rgba(219, 39, 119, 0.6)',
+                                'rgba(101, 163, 13, 0.6)',
+                                'rgba(87, 83, 78, 0.6)',
+                                'rgba(8, 145, 178, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(37, 99, 235, 1)',
+                                'rgba(22, 163, 74, 1)',
+                                'rgba(220, 38, 38, 1)',
+                                'rgba(217, 119, 6, 1)',
+                                'rgba(147, 51, 234, 1)',
+                                'rgba(219, 39, 119, 1)',
+                                'rgba(101, 163, 13, 1)',
+                                'rgba(87, 83, 78, 1)',
+                                'rgba(8, 145, 178, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function updateChart(posCounts) {
+                const labels = Object.keys(posCounts).map(l => l.charAt(0).toUpperCase() + l.slice(1));
+                const data = Object.values(posCounts);
+                
+                posChart.data.labels = labels;
+                posChart.data.datasets[0].data = data;
+                posChart.update();
+            }
+
+            analyzeBtn.addEventListener('click', analyzeSentence);
+            sentenceInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    analyzeSentence();
+                }
+            });
+
+            initializeChart();
+        });
+    </script>
+</body>
+</html>
